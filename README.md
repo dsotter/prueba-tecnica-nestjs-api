@@ -108,6 +108,7 @@ src/
 ├── products/                # Módulo de productos
 │   ├── dto/
 │   ├── entities/
+│   ├── guards/
 │   ├── products.controller.ts
 │   ├── products.service.ts
 │   └── products.module.ts
@@ -130,6 +131,8 @@ src/
 | POST | /auth/register | Registrar usuario | No |
 | POST | /auth/login | Iniciar sesión | No |
 | GET | /auth/profile | Obtener perfil | JWT |
+| GET | /auth/users | Listar todos los usuarios | ADMIN |
+| PATCH | /auth/users/:id/role | Cambiar rol de usuario | ADMIN |
 
 ### Categorías (`/categories`)
 | Método | Ruta | Descripción | Auth |
@@ -144,10 +147,16 @@ src/
 | Método | Ruta | Descripción | Auth |
 |--------|------|-------------|------|
 | GET | /products | Listar con paginación, filtros y búsqueda | No |
+| GET | /products/low-stock | Productos con stock bajo | ADMIN |
+| GET | /products/my-products | Mis productos (creados por mí) | JWT |
 | GET | /products/:id | Obtener producto por ID | No |
-| POST | /products | Crear producto | JWT |
-| PUT | /products/:id | Actualizar producto | JWT |
-| DELETE | /products/:id | Eliminar producto | JWT |
+| POST | /products | Crear producto (asigna creador) | JWT |
+| PUT | /products/:id | Actualizar producto | Creador o ADMIN |
+| PUT | /products/:id/stock | Actualizar solo stock | Creador o ADMIN |
+| DELETE | /products/:id | Eliminar producto | Creador o ADMIN |
+
+**Query params para GET /products/low-stock:**
+- `threshold` (default: 10): Stock máximo para considerar "bajo"
 
 **Query params para GET /products:**
 - `page` (default: 1): Página actual
@@ -170,6 +179,11 @@ bash test-api.sh
 ### Comandos manuales
 Ver archivo `CURL-TEST.md` para todos los comandos cURL del flujo completo.
 
+### Pruebas Parte 2 (Roles y Ownership)
+```powershell
+.\test-api-parte2.ps1
+```
+
 ---
 
 ## Reglas de negocio implementadas
@@ -184,11 +198,15 @@ Ver archivo `CURL-TEST.md` para todos los comandos cURL del flujo completo.
 - Stock no puede ser negativo
 - Categoría debe existir (validación con TypeORM)
 - Eager loading de categoría en respuestas
+- **Ownership:** Solo el creador o ADMIN puede actualizar, eliminar o modificar stock
+- Al crear producto se asigna automáticamente el usuario autenticado como creador
 
 ### Usuarios
 - Email único
 - Password hasheado con bcrypt (10 rounds)
 - Password no se devuelve en respuestas
+- **Roles:** USER (default) y ADMIN
+- Solo ADMIN puede listar usuarios y cambiar roles
 
 ## Entrega
 

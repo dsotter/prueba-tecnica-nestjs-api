@@ -8,6 +8,7 @@ import {
   JoinColumn,
 } from 'typeorm';
 import { Category } from '../../categories/entities/category.entity';
+import { User } from '../../users/entities/user.entity';
 
 @Entity('products')
 export class Product {
@@ -29,11 +30,18 @@ export class Product {
   @Column({ name: 'categoria_id' })
   categoriaId: number;
 
+  @Column({ name: 'creador_id', nullable: true })
+  creadorId: number | null;
+
   @ManyToOne(() => Category, (category) => category.products, {
     eager: true,
   })
   @JoinColumn({ name: 'categoria_id' })
   category: Category;
+
+  @ManyToOne(() => User)
+  @JoinColumn({ name: 'creador_id' })
+  creador: User | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

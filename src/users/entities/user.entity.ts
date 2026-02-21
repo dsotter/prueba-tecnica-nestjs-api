@@ -6,6 +6,11 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+export enum UserRole {
+  USER = 'USER',
+  ADMIN = 'ADMIN',
+}
+
 @Entity('users')
 export class User {
   @PrimaryGeneratedColumn()
@@ -19,6 +24,13 @@ export class User {
 
   @Column()
   nombre: string;
+
+  @Column({
+    type: 'varchar',
+    length: 10,
+    default: UserRole.USER,
+  })
+  rol: UserRole;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
